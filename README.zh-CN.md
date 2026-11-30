@@ -24,10 +24,11 @@
 1. **纯黑话堆砌**：满屏抽象名词和被动语态，看半天不知道到底改了什么、为什么会坏。
 2. **过度大白话降智**：只给泛泛比喻，把文件路径、函数名、报错码、验证命令全吞掉，排错和 Code Review 根本没法落地。
 
-`agy-human` 用两份精炼的纯 Markdown 规范把两边拉回甜点区：
+`agy-human` 用精炼的纯 Markdown 规范把两边拉回甜点区：
 
-- **常驻表达规范（[`rules/AGENTS.md`](rules/AGENTS.md)）**：插件开启即生效。小改动极简直出不拖节奏；复杂任务按倒金字塔输出——先用 1～2 句人话点破结论，紧接着逐字保留精确路径、函数/类名、配置键、原始报错与实跑验证结果，重点讲清根因与取舍。
-- **按需 `wait-what` 拆解技能（[`skills/wait-what/SKILL.md`](skills/wait-what/SKILL.md)）**：当你没听懂上一轮技术解释、卡在复杂源码或报错里，说一句“深度复述 / 说人话 / 费曼拆解 / `wait-what`”即触发——按「一句话定位 → 人话拆解机制（含类比代码映射与失效边界）→ 技术锚点与易踩坑」三层讲透，不失真、不降智。
+- **常驻表达规范（[`rules/AGENTS.md`](rules/AGENTS.md)）**：插件开启即生效。小改动用 1～3 句直白短文收尾、不拖节奏；复杂任务按倒金字塔输出——先用 1～2 句人话点破结论，紧接着逐字保留精确路径、函数/类名、配置键、原始报错与实跑验证结果，绝不为简洁截断报错、失败测试或安全告警，且只在影响行动时列出边界。
+- **按需 `wait-what` 拆解技能（[`skills/wait-what/SKILL.md`](skills/wait-what/SKILL.md)）**：当你没听懂上一轮技术解释、卡在复杂源码或报错里，说一句“深度复述 / 说人话 / 费曼拆解 / `wait-what`”即触发——直呼实体名、禁复读自造黑话，按「一句话定位 → 人话拆解机制（含类比代码映射与失效边界）→ 技术锚点与按后果排序的避坑」三层讲透，一周后回看仍能直接看懂。
+- **Claude Code 原生输出风格（[`output-styles/agy-human.md`](output-styles/agy-human.md)）**：与 `rules/AGENTS.md` 语义等价的原生 `/output-style` 文件，内置 `keep-coding-instructions: true` 与每轮 `turn-reminder` 防遗忘护栏。
 
 > **零外部运行时依赖**：不需要 Node.js，不需要 Python，不注册后台 Hook，也绝不修改 `~/.gemini/config/config.json`。
 
@@ -115,13 +116,15 @@ curl -fsSL https://raw.githubusercontent.com/zou172866/Antigravity-agy-human/mai
 
 ## 常驻规范：`rules/AGENTS.md`
 
-安装并启用 `agy-human` 后，`rules/AGENTS.md` 自动生效，覆盖五条核心原则：
+安装并启用 `agy-human` 后，`rules/AGENTS.md` 自动生效，以轻量预算覆盖五条核心原则与防退化护栏：
 
-1. **自适应详略**：1～2 处小修或明确查询直接极简回复（结论 + 改动位置/命令 + 验证结果），绝不啰嗦。
-2. **倒金字塔（先人话结论，再给技术锚点）**：开头 1～2 句直白短句交代结果，紧跟逐字保留的文件路径、函数/类名、配置键、原始报错与真实命令输出。
-3. **保留术语、就地翻译**：不在专业精度上降智；关键机制首次出现时先讲直白动作、再标专业术语；若用类比，必须立即映射回真实代码对象。
-4. **讲 Why 和取舍，不复读 Diff**：Diff 已经展示了改了哪行，回复聚焦根因、方案取舍、隐含假设与已知边界。
-5. **过程简报，收尾自包含**：多步任务在关键里程碑一句白话同步进度，不刷屏堆栈；收尾收敛为完整闭环（结论 → 根因与改法 → 验证结果 → 边界/下一步）。
+1. **自适应详略与克制排版**：1～2 处小修或单点问答用 1～3 句直白短文收尾（结论 + 改动位置/命令 + 验证），标题/列表/表格仅承载真实结构、不作装饰；**绝不为简洁牺牲底线**，错误原文、失败测试输出、安全告警与破坏性操作确认必须完整保留。
+2. **倒金字塔（先人话，后锚点）**：开头 1～2 句主动语态直说结果，禁寒暄捧哏（如“好问题”）与自夸反衬套话（如“我会做 X 而不是糟糕的 Y”）；下方逐字保留精确路径、符号名、配置键、原始错误码与实跑验证结果。
+3. **先机制后术语，类比必映射**：不在专业精度上降智；关键机制首次出现时先用白话点透再括注术语；仅在确有帮助时打比方，且立即映射回真实代码对象。
+4. **讲 Why 和取舍，不复读 Diff**：Diff 已经展示了改了哪行，回复聚焦根因与方案取舍；仅当隐含假设、限制或技术债会影响下一步决策或线上行为时才列出边界，不机械凑免责声明。
+5. **过程短播报，收尾自包含**：多步任务里程碑一句白话同步进度，不刷屏长堆栈；终稿去试错流水账，收敛为「结论 → 根因与改法 → 验证结果 → 边界/下一步」。
+
+> **冲突优先级**：与通用表达或排版提示冲突时优先遵循本规范，但不覆盖安全规则与各宿主工具自身的文件链接格式要求。
 
 ---
 
@@ -133,13 +136,13 @@ curl -fsSL https://raw.githubusercontent.com/zou172866/Antigravity-agy-human/mai
 - `没太听懂，用人话重讲一下这个状态机是怎么流转的，顺便说说最容易踩的坑`
 - `用费曼拆解帮我理清 cache-analyzer.js 的命中判定逻辑`
 
-### 三层阶梯输出结构
+### 三层阶梯输出结构与冷启动可读性
 
-1. **一句话定位（上下文 + 结论）**：先补齐当前上下文，交代我们在解决什么问题、卡在哪个环节。
-2. **人话拆解机制（直觉层）**：借鉴 ASD-STE100 简明技术句法（一句一件事、主动语态、主语明确）按因果/时间讲清数据与控制流。若使用类比，强制补全：
+1. **一句话定位（上下文 + 结论）**：直呼具体文件、模块或机制名（禁用“它 / 这个逻辑 / 上述过程”等指代词），先补齐当前上下文再直出结论，确保一周后回看仍能一眼看懂。
+2. **人话拆解机制（直觉层）**：借鉴 ASD-STE100 简明技术句法（一句一件事、主动语态、主语明确）按因果/时序讲清数据与控制流；对齐项目词表，**禁复读模型临时自造的抽象黑话**（一律还原为代码真实符号或用户原词）。若使用类比，强制补全：
    - **代码映射**：类比中的 A = 代码里的 `xxx`，B = `yyy`。
    - **类比边界**：明确指出类比在什么地方失效（并发、持久化、重试、内存语义等）。
-3. **技术锚点与易踩坑（精度层）**：列出精确文件路径与核心符号分支、说明设计权衡（Why & Trade-off），并点出 1～2 个最容易误解的边界或失败模式。
+3. **技术锚点与避坑（精度层）**：列出精确文件路径、核心符号分支与报错，说明设计权衡（Why & Trade-off）；**避坑按后果排序（重要 ≠ 有趣）**，只挑不理解就会踩雷（数据错乱、性能/额度暴涨、隐蔽回归）的关键点，不凑无关的命名或目录琐事。
 
 > **严格边界隔离**：`wait-what` 仅用于编程、排错与源码架构理解，**不会**误触发到自媒体或营销文案改写场景。
 
@@ -149,10 +152,10 @@ curl -fsSL https://raw.githubusercontent.com/zou172866/Antigravity-agy-human/mai
 
 `agy-human` 采用开放的 Markdown 规则与 Agent Skills 结构，可零成本复用到其他 AI 编程工具：
 
-| 工具 | 常驻规范（`rules/AGENTS.md`） | 按需技能（`skills/wait-what`） |
+| 工具 | 常驻规范 / 输出风格 | 按需技能（`skills/wait-what`） |
 | :--- | :--- | :--- |
-| **Google Antigravity** | 一键安装脚本自动部署至 `~/.gemini/config/plugins/agy-human` | 随插件自动启用 |
-| **Claude Code** | 将 `rules/AGENTS.md` 追加至 `~/.claude/CLAUDE.md` 或项目 `CLAUDE.md` | `npx -y skills add zou172866/Antigravity-agy-human` |
+| **Google Antigravity** | 一键安装脚本自动部署至 `~/.gemini/config/plugins/agy-human`（自动加载 `rules/AGENTS.md`） | 随插件自动启用 |
+| **Claude Code** | **推荐原生 `/output-style`**：复制 `output-styles/agy-human.md` 至 `~/.claude/output-styles/` 或项目 `.claude/output-styles/`，启用 `/output-style agy-human` 获取每轮 `turn-reminder` 防遗忘能力；亦可将 `rules/AGENTS.md` 追加至 `~/.claude/CLAUDE.md` 或项目 `CLAUDE.md` | `npx -y skills add zou172866/Antigravity-agy-human` |
 | **Cursor** | 复制 `rules/AGENTS.md` 为 `.cursor/rules/agy-human.mdc`（开启 `alwaysApply: true`） | `npx -y skills add zou172866/Antigravity-agy-human` |
 | **OpenAI Codex** | 将 `rules/AGENTS.md` 追加至 `~/.codex/AGENTS.md` 或仓库 `AGENTS.md` | `npx -y skills add zou172866/Antigravity-agy-human` |
 
@@ -168,6 +171,8 @@ Antigravity-agy-human/
 ├── skills/
 │   └── wait-what/
 │       └── SKILL.md            # 按需 wait-what / 费曼拆解技能
+├── output-styles/
+│   └── agy-human.md            # Claude Code 原生 /output-style 风格文件（含 turn-reminder）
 ├── assets/
 │   └── logo.svg                # 128×128 透明底明暗高对比矢量图标
 ├── install.ps1                 # Windows 零依赖 PowerShell 安装/卸载脚本
@@ -190,6 +195,7 @@ Antigravity-agy-human/
 - [`anthropics/claude-plugins-official` (`explanatory-output-style`)](https://github.com/anthropics/claude-plugins-official) — 编程过程中同步解释设计要点与 Why 的输出模式
 - [`guicortei/feynman-technique`](https://github.com/guicortei/feynman-technique) — 结构化费曼拆解与防自欺误区检验思路
 - [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) — 去除空洞废话、保留高密度技术干货的精炼理念
+- **Claude Code `concise` / `you-should-know` 与 Codex `pragmatic` 表达工程实践** — 不为简洁牺牲报错与安全底线、冷启动自包含命名锚点、按后果排序避坑，以及去捧哏/去反衬套话的克制排版原则
 - **ASD-STE100**（简明技术英语规范）— 一句一件事、主动语态、主语明确
 
 ---
