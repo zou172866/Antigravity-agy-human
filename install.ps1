@@ -85,7 +85,8 @@ function Test-PluginSource {
   $required = @(
     "plugin.json",
     "rules\AGENTS.md",
-    "skills\wait-what\SKILL.md"
+    "skills\wait-what\SKILL.md",
+    "skills\pushback\SKILL.md"
   )
   foreach ($rel in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $DirPath $rel) -PathType Leaf)) {
@@ -273,7 +274,7 @@ try {
   }
 
   Write-Host "[agy-human] Installed successfully to: $ResolvedTarget"
-  Write-Host "[agy-human] Included: rules/AGENTS.md (always-on) and skills/wait-what/SKILL.md (on-demand)."
+  Write-Host "[agy-human] Included: rules/AGENTS.md (always-on), skills/wait-what/SKILL.md, and skills/pushback/SKILL.md (on-demand)."
   Write-Host "[agy-human] config.json was not modified. Restart or reload your Antigravity window to activate."
 } finally {
   if ($TempWorkDir -and (Test-Path -LiteralPath $TempWorkDir)) {

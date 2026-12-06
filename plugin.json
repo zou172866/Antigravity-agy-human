@@ -1,8 +1,8 @@
 {
   "name": "agy-human",
-  "displayName": "agy-human (实时编程说人话与深度复述)",
+  "displayName": "agy-human (实时编程说人话、反谄媚与深度复述)",
   "version": "1.0.0",
-  "description": "Google Antigravity 零依赖轻量插件：内置常驻「通俗与技术精度平衡」实时编程表达规范（倒金字塔结论、先机制后术语、保留精确代码锚点），并提供按需触发的 wait-what 深度复述与费曼拆解技能。",
+  "description": "Google Antigravity 零依赖轻量插件：内置常驻「通俗与技术精度平衡 + 证据优先反谄媚」实时编程表达规范，并提供按需触发的 wait-what 深度复述与 pushback 对抗评审挑刺技能。",
   "logo": "assets/logo.svg",
   "author": {
     "name": "zou172866",
@@ -15,7 +15,7 @@
   },
   "suggestedPrompts": [
     "深度复述刚才的报错根因和调用链，讲透机制并保留代码锚点",
-    "先用直白的话讲清当前模块的核心机制，再标注对应术语并说明常见踩坑点",
+    "别客气直说问题，按 pushback 审一下当前方案的前提漏洞、硬伤和值不值得改",
     "按倒金字塔结构总结本次改动的结论、Why 取舍、验证结果与潜在边界"
   ]
 }

@@ -197,7 +197,8 @@ is_valid_plugin_source() {
   [ -d "$1" ] \
     && [ -f "$1/plugin.json" ] \
     && [ -f "$1/rules/AGENTS.md" ] \
-    && [ -f "$1/skills/wait-what/SKILL.md" ]
+    && [ -f "$1/skills/wait-what/SKILL.md" ] \
+    && [ -f "$1/skills/pushback/SKILL.md" ]
 }
 
 if [ "$UNINSTALL" -eq 1 ]; then
@@ -416,7 +417,7 @@ if [ -n "$BACKUP_DIR" ]; then
 fi
 
 echo "[agy-human] Installed successfully to: $TARGET_DIR"
-echo "[agy-human] Included: rules/AGENTS.md (always-on) and skills/wait-what/SKILL.md (on-demand)."
+echo "[agy-human] Included: rules/AGENTS.md (always-on), skills/wait-what/SKILL.md, and skills/pushback/SKILL.md (on-demand)."
 echo "[agy-human] config.json was not modified. Restart or reload your Antigravity window to activate."
 }
 

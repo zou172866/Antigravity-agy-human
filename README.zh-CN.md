@@ -6,11 +6,11 @@
 
 # agy-human
 
-**Google Antigravity 零依赖轻量插件：实时编程「说人话 + 不丢技术精度」表达规范 · 按需深度复述 / `wait-what` 费曼拆解技能 · 兼容 Claude Code / Cursor / Codex**
+**Google Antigravity 零依赖轻量插件：实时编程「说人话 + 证据优先反谄媚」表达规范 · 按需 `wait-what` 费曼拆解与 `pushback` 对抗评审技能 · 兼容 Claude Code / Cursor / Codex**
 
 [![Clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/zou172866/repo-traffic-archive/main/badges/Antigravity-agy-human.json)](https://github.com/zou172866/repo-traffic-archive)
 
-[一键安装](#如何安装) · [效果对比](#三种表达风格对比) · [`wait-what` 拆解技能](#按需技能wait-what-深度复述) · [跨工具复用](#在-claude-code--cursor--codex-中复用)
+[一键安装](#如何安装) · [效果对比](#三种表达风格对比) · [`wait-what` 拆解技能](#按需技能wait-what-深度复述) · [`pushback` 挑刺技能](#按需技能pushback-反谄媚对抗评审) · [跨工具复用](#在-claude-code--cursor--codex-中复用)
 
 </div>
 
@@ -26,9 +26,10 @@
 
 `agy-human` 用精炼的纯 Markdown 规范把两边拉回甜点区：
 
-- **常驻表达规范（[`rules/AGENTS.md`](rules/AGENTS.md)）**：插件开启即生效。小改动用 1～3 句直白短文收尾、不拖节奏；复杂任务按倒金字塔输出——先用 1～2 句人话点破结论，紧接着逐字保留精确路径、函数/类名、配置键、原始报错与实跑验证结果，绝不为简洁截断报错、失败测试或安全告警，且只在影响行动时列出边界。
+- **常驻表达规范（[`rules/AGENTS.md`](rules/AGENTS.md)）**：插件开启即生效。小改动用 1～3 句直白短文收尾、不拖节奏；复杂任务按倒金字塔输出——先用 1～2 句人话点破结论，紧接着逐字保留精确路径、函数/类名、配置键、原始报错与实跑验证结果，同时内置**证据优先反谄媚规则**（禁捧哏与道歉循环、剥离用户立场独立核验、无新证据不滑跪改口、允许建议“不改”），绝不为简洁截断报错、失败测试或安全告警。
 - **按需 `wait-what` 拆解技能（[`skills/wait-what/SKILL.md`](skills/wait-what/SKILL.md)）**：当你没听懂上一轮技术解释、卡在复杂源码或报错里，说一句“深度复述 / 说人话 / 费曼拆解 / `wait-what`”即触发——直呼实体名、禁复读自造黑话，按「一句话定位 → 人话拆解机制（含类比代码映射与失效边界）→ 技术锚点与按后果排序的避坑」三层讲透，一周后回看仍能直接看懂。
-- **Claude Code 原生输出风格（[`output-styles/agy-human.md`](output-styles/agy-human.md)）**：与 `rules/AGENTS.md` 语义等价的原生 `/output-style` 文件，内置 `keep-coding-instructions: true` 与每轮 `turn-reminder` 防遗忘护栏。
+- **按需 `pushback` 挑刺技能（[`skills/pushback/SKILL.md`](skills/pushback/SKILL.md)）**：当你在架构选型、Code Review 或重构前说“挑刺 / 反对派评审 / 别客气直说 / `pushback` / 值不值得改”时触发——禁三明治夸奖法，先剥离用户倾向独立核查代码与成本，严格分层区分「已证实缺陷」与「未验证风险」，长对话下可选派只读子代理盲审，改动不划算时直接建议停手。
+- **Claude Code 原生输出风格（[`output-styles/agy-human.md`](output-styles/agy-human.md)）**：与 `rules/AGENTS.md` 语义等价的原生 `/output-style` 文件，内置 `keep-coding-instructions: true` 与每轮 `turn-reminder` 防遗忘及反谄媚护栏。
 
 > **零外部运行时依赖**：不需要 Node.js，不需要 Python，不注册后台 Hook，也绝不修改 `~/.gemini/config/config.json`。
 
@@ -62,7 +63,7 @@ git clone https://github.com/zou172866/Antigravity-agy-human.git "$HOME\.gemini\
 git clone https://github.com/zou172866/Antigravity-agy-human.git "$HOME/.gemini/config/plugins/agy-human"
 ```
 
-**仅安装 `wait-what` 技能（跨工具通用）：**
+**仅安装技能（`wait-what` + `pushback`，跨工具通用）：**
 
 ```bash
 npx -y skills add zou172866/Antigravity-agy-human
@@ -116,13 +117,14 @@ curl -fsSL https://raw.githubusercontent.com/zou172866/Antigravity-agy-human/mai
 
 ## 常驻规范：`rules/AGENTS.md`
 
-安装并启用 `agy-human` 后，`rules/AGENTS.md` 自动生效，以轻量预算覆盖五条核心原则与防退化护栏：
+安装并启用 `agy-human` 后，`rules/AGENTS.md` 自动生效，以轻量预算覆盖六条核心原则与防退化、反谄媚护栏：
 
 1. **自适应详略与克制排版**：1～2 处小修或单点问答用 1～3 句直白短文收尾（结论 + 改动位置/命令 + 验证），标题/列表/表格仅承载真实结构、不作装饰；**绝不为简洁牺牲底线**，错误原文、失败测试输出、安全告警与破坏性操作确认必须完整保留。
-2. **倒金字塔（先人话，后锚点）**：开头 1～2 句主动语态直说结果，禁寒暄捧哏（如“好问题”）与自夸反衬套话（如“我会做 X 而不是糟糕的 Y”）；下方逐字保留精确路径、符号名、配置键、原始错误码与实跑验证结果。
+2. **倒金字塔（先人话，后锚点）**：开头 1～2 句主动语态直说结果，禁寒暄捧哏（如“好问题”“完全正确”）与自夸反衬套话（如“我会做 X 而不是糟糕的 Y”）；下方逐字保留精确路径、符号名、配置键、原始错误码与实跑验证结果。
 3. **先机制后术语，类比必映射**：不在专业精度上降智；关键机制首次出现时先用白话点透再括注术语；仅在确有帮助时打比方，且立即映射回真实代码对象。
 4. **讲 Why 和取舍，不复读 Diff**：Diff 已经展示了改了哪行，回复聚焦根因与方案取舍；仅当隐含假设、限制或技术债会影响下一步决策或线上行为时才列出边界，不机械凑免责声明。
-5. **过程短播报，收尾自包含**：多步任务里程碑一句白话同步进度，不刷屏长堆栈；终稿去试错流水账，收敛为「结论 → 根因与改法 → 验证结果 → 边界/下一步」。
+5. **证据优先，拒绝对话谄媚**：面对倾向性提问（如“这样做没问题吧 / X 是不是更好”）先剥离用户立场再独立核验；用户反问或质疑时，先看是否出现新证据——无新证据则坚持有据原判，确有误则 1 句直指错因并修正、禁道歉循环；前提有漏洞或改动收益低于风险时直接指出并允许建议“不改”，同时以事实与成本为准，防“杠精化”。
+6. **过程短播报，收尾自包含**：多步任务里程碑一句白话同步进度，不刷屏长堆栈；终稿去试错流水账，收敛为「结论 → 根因与改法 → 验证结果 → 边界/下一步」。
 
 > **冲突优先级**：与通用表达或排版提示冲突时优先遵循本规范，但不覆盖安全规则与各宿主工具自身的文件链接格式要求。
 
@@ -148,11 +150,30 @@ curl -fsSL https://raw.githubusercontent.com/zou172866/Antigravity-agy-human/mai
 
 ---
 
+## 按需技能：`pushback` 反谄媚对抗评审
+
+当你在架构选型、PR 审查或动手重构前，想要不留情面但完全基于证据的独立评审，直接在对话框触发：
+
+- `别客气直说问题，按 pushback 审一下当前方案的前提漏洞、硬伤和值不值得改`
+- `用反对派评审帮我挑刺：这层缓存抽象到底值不值得加？`
+- `反方审查一下这次重构 diff，看看是不是过度改动`
+
+### 核心机制（先核验再表态 + 防杠精护栏）
+
+1. **结论先行（Verdict）**：直接给出 `可行 / 有条件可行 / 不建议做 / 建议保持现状不改` 与 1 句直呼实体名的核心理由，禁用先夸再批的“三明治夸奖法”和道歉循环。
+2. **输入去偏与 5 步核验**：先剥离提问者的倾向语气（*Ask Don't Tell*），对照真实代码、依赖版本与测试核查后再表态；同一会话连续讨论多轮、存在上下文附和惯性时，支持按宿主能力派发不带前文立场的只读子代理盲审。
+3. **证据分层硬伤清单**：按后果严重度排序，严格区分 `[已证实缺陷]`（附文件/符号/复现条件）与 `[未验证风险]`（附最小验证步骤），主观代码风格默认省略不凑数。
+4. **基线对比与可证伪条件**：拿当前提案与「保持现状 / 最简实现」对比收益与维护成本（不划算时明确建议停手），并说明哪项新证据会推翻本次判断。
+
+> **防杠精化边界**：如果核验后方案确实成立或代码已足够干净，`pushback` 会直接确认或建议保持现状，绝不为了完成评审硬编不存在的缺陷。
+
+---
+
 ## 在 Claude Code / Cursor / Codex 中复用
 
 `agy-human` 采用开放的 Markdown 规则与 Agent Skills 结构，可零成本复用到其他 AI 编程工具：
 
-| 工具 | 常驻规范 / 输出风格 | 按需技能（`skills/wait-what`） |
+| 工具 | 常驻规范 / 输出风格 | 按需技能（`skills/wait-what`、`skills/pushback`） |
 | :--- | :--- | :--- |
 | **Google Antigravity** | 一键安装脚本自动部署至 `~/.gemini/config/plugins/agy-human`（自动加载 `rules/AGENTS.md`） | 随插件自动启用 |
 | **Claude Code** | **推荐原生 `/output-style`**：复制 `output-styles/agy-human.md` 至 `~/.claude/output-styles/` 或项目 `.claude/output-styles/`，启用 `/output-style agy-human` 获取每轮 `turn-reminder` 防遗忘能力；亦可将 `rules/AGENTS.md` 追加至 `~/.claude/CLAUDE.md` 或项目 `CLAUDE.md` | `npx -y skills add zou172866/Antigravity-agy-human` |
@@ -169,8 +190,10 @@ Antigravity-agy-human/
 ├── rules/
 │   └── AGENTS.md               # 常驻「通俗与技术精度平衡」表达规范
 ├── skills/
-│   └── wait-what/
-│       └── SKILL.md            # 按需 wait-what / 费曼拆解技能
+│   ├── wait-what/
+│   │   └── SKILL.md            # 按需 wait-what / 费曼拆解技能
+│   └── pushback/
+│       └── SKILL.md            # 按需 pushback 反谄媚对抗评审技能
 ├── output-styles/
 │   └── agy-human.md            # Claude Code 原生 /output-style 风格文件（含 turn-reminder）
 ├── assets/
@@ -196,6 +219,7 @@ Antigravity-agy-human/
 - [`guicortei/feynman-technique`](https://github.com/guicortei/feynman-technique) — 结构化费曼拆解与防自欺误区检验思路
 - [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) — 去除空洞废话、保留高密度技术干货的精炼理念
 - **Claude Code `concise` / `you-should-know` 与 Codex `pragmatic` 表达工程实践** — 不为简洁牺牲报错与安全底线、冷启动自包含命名锚点、按后果排序避坑，以及去捧哏/去反衬套话的克制排版原则
+- **开源社区与研究级反谄媚实践** — [`obra/superpowers`](https://github.com/obra/superpowers)（`receiving-code-review` 先核验再表态流程）、[`huxleyli15/frank`](https://github.com/huxleyli15/frank)（新证据抗滑坡协议）、[`0xcjl/anti-sycophancy`](https://github.com/0xcjl/anti-sycophancy)（*Ask Don't Tell*, `arXiv:2602.23971` 输入去偏）、*SPINE*（`arXiv:2609.09090` 多轮抗压）与 *Your Wish Is My Commit*（`arXiv:2610.36346` 抑制过度顺从重构）
 - **ASD-STE100**（简明技术英语规范）— 一句一件事、主动语态、主语明确
 
 ---
