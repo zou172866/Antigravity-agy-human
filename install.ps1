@@ -96,6 +96,65 @@ function Test-PluginSource {
   return $true
 }
 
+function Sync-DirectoryInPlace {
+  param(
+    [string]$SourceDir,
+    [string]$TargetDir
+  )
+  $srcPrefix = if ($SourceDir.EndsWith('\')) { $SourceDir } else { $SourceDir + '\' }
+  $tgtPrefix = if ($TargetDir.EndsWith('\')) { $TargetDir } else { $TargetDir + '\' }
+
+  $expectedDirs = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+  $expectedFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+
+  $srcEntries = Get-ChildItem -LiteralPath $SourceDir -Recurse -Force
+  foreach ($entry in $srcEntries) {
+    $rel = $entry.FullName.Substring($srcPrefix.Length)
+    $dstPath = Join-Path $TargetDir $rel
+    if ($entry.PSIsContainer) {
+      [void]$expectedDirs.Add($rel)
+      if (Test-Path -LiteralPath $dstPath -PathType Leaf) {
+        Remove-Item -LiteralPath $dstPath -Force
+      }
+      if (-not (Test-Path -LiteralPath $dstPath -PathType Container)) {
+        [System.IO.Directory]::CreateDirectory($dstPath) | Out-Null
+      }
+    } else {
+      [void]$expectedFiles.Add($rel)
+      $dstParent = Split-Path -Parent $dstPath
+      if (-not (Test-Path -LiteralPath $dstParent -PathType Container)) {
+        [System.IO.Directory]::CreateDirectory($dstParent) | Out-Null
+      }
+      if (Test-Path -LiteralPath $dstPath -PathType Container) {
+        Remove-Item -LiteralPath $dstPath -Recurse -Force
+      } elseif (Test-Path -LiteralPath $dstPath -PathType Leaf) {
+        $existing = Get-Item -LiteralPath $dstPath -Force
+        if (($existing.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
+          $existing.Attributes = $existing.Attributes -band (-bnot [System.IO.FileAttributes]::ReadOnly)
+        }
+      }
+      Copy-Item -LiteralPath $entry.FullName -Destination $dstPath -Force
+    }
+  }
+
+  $tgtEntries = @(Get-ChildItem -LiteralPath $TargetDir -Recurse -Force)
+  foreach ($entry in ($tgtEntries | Where-Object { -not $_.PSIsContainer })) {
+    $rel = $entry.FullName.Substring($tgtPrefix.Length)
+    if (-not $expectedFiles.Contains($rel)) {
+      if (($entry.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
+        $entry.Attributes = $entry.Attributes -band (-bnot [System.IO.FileAttributes]::ReadOnly)
+      }
+      Remove-Item -LiteralPath $entry.FullName -Force
+    }
+  }
+  foreach ($entry in ($tgtEntries | Where-Object { $_.PSIsContainer } | Sort-Object { $_.FullName.Length } -Descending)) {
+    $rel = $entry.FullName.Substring($tgtPrefix.Length)
+    if (-not $expectedDirs.Contains($rel)) {
+      Remove-Item -LiteralPath $entry.FullName -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
 $HomeDir = if ($HOME) { $HOME } else { [Environment]::GetFolderPath("UserProfile") }
 if (-not $HomeDir) {
   Fail-Install "Unable to determine user home directory."
@@ -254,23 +313,47 @@ try {
     Fail-Install "Staged plugin bundle failed integrity check."
   }
 
+  $UseInPlaceSync = $false
   if (Test-Path -LiteralPath $ResolvedTarget) {
     $BackupDir = Join-Path $ParentDir (".agy-human-backup-" + [guid]::NewGuid().ToString("N"))
-    Move-Item -LiteralPath $ResolvedTarget -Destination $BackupDir
-  }
-
-  try {
-    Move-Item -LiteralPath $StageDir -Destination $ResolvedTarget
-    $SwapCompleted = $true
-  } catch {
-    if ($BackupDir -and (Test-Path -LiteralPath $BackupDir) -and (-not (Test-Path -LiteralPath $ResolvedTarget))) {
-      Move-Item -LiteralPath $BackupDir -Destination $ResolvedTarget -ErrorAction SilentlyContinue
+    try {
+      Move-Item -LiteralPath $ResolvedTarget -Destination $BackupDir
+    } catch {
+      $ex = $_.Exception
+      if ($ex -is [System.Management.Automation.ActionPreferenceStopException] -and $ex.ErrorRecord) {
+        $ex = $ex.ErrorRecord.Exception
+      }
+      $isLockErr = ($ex -is [System.IO.IOException]) -or ($ex -is [System.UnauthorizedAccessException])
+      if ($isLockErr -and (Test-Path -LiteralPath $ResolvedTarget -PathType Container) -and (-not (Test-Path -LiteralPath $BackupDir))) {
+        Write-Host "[agy-human] Target directory is in use (e.g., watched by Antigravity); falling back to in-place sync..."
+        $BackupDir = ""
+        $UseInPlaceSync = $true
+      } else {
+        throw
+      }
     }
-    throw
   }
 
-  if ($BackupDir -and (Test-Path -LiteralPath $BackupDir)) {
-    Remove-Item -LiteralPath $BackupDir -Recurse -Force -ErrorAction SilentlyContinue
+  if ($UseInPlaceSync) {
+    Sync-DirectoryInPlace -SourceDir $StageDir -TargetDir $ResolvedTarget
+    if (-not (Test-PluginSource $ResolvedTarget)) {
+      Fail-Install "In-place synced plugin bundle failed integrity check."
+    }
+    $SwapCompleted = $true
+  } else {
+    try {
+      Move-Item -LiteralPath $StageDir -Destination $ResolvedTarget
+      $SwapCompleted = $true
+    } catch {
+      if ($BackupDir -and (Test-Path -LiteralPath $BackupDir) -and (-not (Test-Path -LiteralPath $ResolvedTarget))) {
+        Move-Item -LiteralPath $BackupDir -Destination $ResolvedTarget -ErrorAction SilentlyContinue
+      }
+      throw
+    }
+
+    if ($BackupDir -and (Test-Path -LiteralPath $BackupDir)) {
+      Remove-Item -LiteralPath $BackupDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
   }
 
   Write-Host "[agy-human] Installed successfully to: $ResolvedTarget"
