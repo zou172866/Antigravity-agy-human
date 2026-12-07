@@ -1,6 +1,6 @@
 ---
 name: pushback
-description: "架构评审、方案选型、Code Review 或重构前，当用户要求「挑刺 / 反对派评审 / 别客气直说 / 反方审查 / pushback / red-team / 值不值得改」时激活；用证据优先的对抗评审暴露错误前提、硬伤与不划算的改动（不用于人身攻击式毒舌或非工程辩论）。"
+description: "架构评审、方案选型、Code Review 或重构前要求「挑刺/反方审查/别客气直说/pushback/red-team/值不值得改」时激活；证据优先暴露错误前提、硬伤与不划算改动。"
 ---
 
 # pushback：证据优先的对抗评审与防谄媚挑刺
