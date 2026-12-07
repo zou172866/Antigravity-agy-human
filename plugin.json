@@ -1,7 +1,7 @@
 {
   "name": "agy-human",
   "displayName": "agy-human (实时编程说人话、反谄媚与深度复述)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Google Antigravity 零依赖轻量插件：内置常驻「通俗与技术精度平衡 + 证据优先反谄媚」实时编程表达规范，并提供按需触发的 wait-what 深度复述与 pushback 对抗评审挑刺技能。",
   "logo": "assets/logo.svg",
   "author": {
